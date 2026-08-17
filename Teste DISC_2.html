@@ -1065,43 +1065,56 @@
             }
             #questionSection {
                 min-height: 100dvh;
-                padding-bottom: calc(104px + env(safe-area-inset-bottom));
+                padding-bottom: calc(24px + env(safe-area-inset-bottom));
             }
             .brand-row { margin-bottom: 20px; }
             .intro-card h1 { font-size: clamp(2rem, 10vw, 2.65rem); }
             .intro-lead { font-size: .96rem; }
             .intro-features { margin: 18px 0 22px; }
             .name-field { padding: 13px; }
-            .progress-bar-container { position: sticky; top: max(8px, env(safe-area-inset-top)); z-index: 30; }
+            .progress-bar-container { position: relative; z-index: 30; }
             .intro-card, .block-card, .report-container { border-radius: 16px; }
             .cards-grid {
                 grid-template-columns: minmax(0, 1fr);
             }
             .baskets-container {
-                grid-template-columns: minmax(0, 1fr);
+                grid-template-columns: repeat(2, minmax(0, 1fr));
                 position: static;
+                gap: 8px;
+                margin-top: 8px;
             }
             .card { min-height: 72px; padding: 14px; font-size: 0.96rem; }
-            .basket { min-height: 76px; }
+            .basket { min-height: 74px; padding: 10px; }
+            .basket-label { font-size: .8rem; }
+            .basket-hint { font-size: .72rem; }
+            .basket-card-inner { padding: 7px; font-size: .76rem; }
+            .basket-card-text {
+                display: -webkit-box;
+                overflow: hidden;
+                -webkit-box-orient: vertical;
+                -webkit-line-clamp: 2;
+            }
             .block-footer, .navigation-area { align-items: stretch; }
             .block-footer { flex-direction: column; }
+            .mobile-control-dock {
+                position: sticky;
+                top: max(8px, env(safe-area-inset-top));
+                z-index: 70;
+                margin: 12px -8px 16px;
+                padding: 10px;
+                border: 1px solid rgba(220,227,237,0.9);
+                border-radius: 18px;
+                background: rgba(255,255,255,0.95);
+                box-shadow: 0 12px 30px rgba(15,23,42,0.15);
+                backdrop-filter: blur(16px);
+                -webkit-backdrop-filter: blur(16px);
+            }
             .navigation-area {
-                position: fixed;
-                left: 50%;
-                bottom: calc(10px + env(safe-area-inset-bottom));
-                z-index: 80;
-                width: min(calc(100% - 24px), 928px);
+                position: static;
+                width: 100%;
                 display: grid;
                 grid-template-columns: minmax(96px, .42fr) minmax(0, 1fr);
                 gap: 10px;
-                padding: 10px;
-                border: 1px solid rgba(220,227,237,0.88);
-                border-radius: 18px;
-                background: rgba(255,255,255,0.94);
-                box-shadow: 0 14px 36px rgba(15,23,42,0.18);
-                backdrop-filter: blur(16px);
-                -webkit-backdrop-filter: blur(16px);
-                transform: translateX(-50%) translateZ(0);
             }
             .navigation-area .btn:only-child { grid-column: 1 / -1; }
             .btn { width: 100%; margin-top: 8px; }
@@ -1402,6 +1415,10 @@
         window.matchMedia('(pointer: coarse)').matches ||
         'ontouchstart' in window;
 
+    function useMobileQuestionLayout() {
+        return window.innerWidth <= 720 || window.matchMedia('(pointer: coarse)').matches;
+    }
+
     // ----------------------------------------------------
     // Funções de Inicialização
     // ----------------------------------------------------
@@ -1632,17 +1649,36 @@
 
         footerEl.appendChild(hintEl);
         footerEl.appendChild(undoAllBtn);
-        footerEl.appendChild(navArea);
 
         blockEl.appendChild(headerEl);
-        blockEl.appendChild(cardsGrid);
-        blockEl.appendChild(basketsContainer);
-        blockEl.appendChild(footerEl);
+
+        if (useMobileQuestionLayout()) {
+            const mobileControlDock = document.createElement('div');
+            mobileControlDock.className = 'mobile-control-dock';
+            mobileControlDock.appendChild(navArea);
+            mobileControlDock.appendChild(basketsContainer);
+            blockEl.appendChild(mobileControlDock);
+            blockEl.appendChild(cardsGrid);
+            blockEl.appendChild(footerEl);
+        } else {
+            blockEl.appendChild(cardsGrid);
+            blockEl.appendChild(basketsContainer);
+            footerEl.appendChild(navArea);
+            blockEl.appendChild(footerEl);
+        }
 
         blockContainer.appendChild(blockEl);
 
         // Atualiza o estado inicial dos cestos e cards
         updateAllUI(blockSelection, block);
+
+        // O Safari preserva a posição de rolagem ao trocar o conteúdo do bloco.
+        // Reposiciona cada nova situação no topo para manter título e controles visíveis.
+        if (useMobileQuestionLayout()) {
+            requestAnimationFrame(() => {
+                window.scrollTo({ top: Math.max(0, questionSection.offsetTop - 4), behavior: 'auto' });
+            });
+        }
     }
 
     // ----------------------------------------------------
