@@ -34,6 +34,7 @@
                 #f6f8fc;
             color: var(--text-main);
             min-height: 100vh;
+            min-height: 100dvh;
             -webkit-font-smoothing: antialiased;
         }
 
@@ -1062,6 +1063,10 @@
             .app {
                 padding-top: max(14px, env(safe-area-inset-top));
             }
+            #questionSection {
+                min-height: 100dvh;
+                padding-bottom: calc(104px + env(safe-area-inset-bottom));
+            }
             .brand-row { margin-bottom: 20px; }
             .intro-card h1 { font-size: clamp(2rem, 10vw, 2.65rem); }
             .intro-lead { font-size: .96rem; }
@@ -1074,24 +1079,33 @@
             }
             .baskets-container {
                 grid-template-columns: minmax(0, 1fr);
-                position: sticky;
-                bottom: max(8px, env(safe-area-inset-bottom));
-                z-index: 20;
-                padding: 8px;
-                margin-inline: -8px;
-                border-radius: 16px;
-                background: rgba(255,255,255,0.92);
-                box-shadow: 0 10px 30px rgba(15,23,42,0.12);
-                backdrop-filter: blur(12px);
-                -webkit-backdrop-filter: blur(12px);
+                position: static;
             }
             .card { min-height: 72px; padding: 14px; font-size: 0.96rem; }
             .basket { min-height: 76px; }
             .block-footer, .navigation-area { align-items: stretch; }
             .block-footer { flex-direction: column; }
-            .navigation-area { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .navigation-area {
+                position: fixed;
+                left: 50%;
+                bottom: calc(10px + env(safe-area-inset-bottom));
+                z-index: 80;
+                width: min(calc(100% - 24px), 928px);
+                display: grid;
+                grid-template-columns: minmax(96px, .42fr) minmax(0, 1fr);
+                gap: 10px;
+                padding: 10px;
+                border: 1px solid rgba(220,227,237,0.88);
+                border-radius: 18px;
+                background: rgba(255,255,255,0.94);
+                box-shadow: 0 14px 36px rgba(15,23,42,0.18);
+                backdrop-filter: blur(16px);
+                -webkit-backdrop-filter: blur(16px);
+                transform: translateX(-50%) translateZ(0);
+            }
             .navigation-area .btn:only-child { grid-column: 1 / -1; }
             .btn { width: 100%; margin-top: 8px; }
+            .navigation-area .btn { margin-top: 0; min-height: 50px; }
             .basket-card-remove { min-width: 44px; min-height: 44px; }
         }
 
