@@ -2,6 +2,8 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0f4c81">
     <title>Questionário DISC – Forced Choice (Final)</title>
     <style>
         :root {
@@ -21,14 +23,16 @@
         body {
             margin: 0;
             font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-            background: #ffffff;
+            background: linear-gradient(180deg, #f5f9ff 0, #ffffff 360px);
             color: var(--text-main);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
         }
 
         .app {
             max-width: 960px;
             margin: 0 auto;
-            padding: 24px 16px 40px;
+            padding: max(24px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(40px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
         }
 
         h1, h2, h3 {
@@ -42,9 +46,10 @@
 
         .intro-card {
             background: #ffffff;
-            border-radius: 10px;
+            border-radius: 18px;
             border: 1px solid var(--gray-border);
-            padding: 24px;
+            padding: clamp(22px, 5vw, 40px);
+            box-shadow: 0 18px 50px rgba(15, 76, 129, 0.10);
         }
 
         label {
@@ -56,8 +61,9 @@
         input[type="text"] {
             width: 100%;
             max-width: 420px;
-            padding: 8px 10px;
-            border-radius: 6px;
+            min-height: 48px;
+            padding: 10px 14px;
+            border-radius: 10px;
             border: 1px solid var(--gray-border);
             font-size: 0.95rem;
         }
@@ -66,7 +72,8 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            padding: 9px 18px;
+            min-height: 44px;
+            padding: 10px 20px;
             border-radius: 999px;
             border: none;
             background: var(--blue-main);
@@ -189,6 +196,34 @@
             justify-content: center;
             min-height: 82px;
             transition: border 0.12s ease, box-shadow 0.12s ease, transform 0.12s ease, background 0.12s ease;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        .card.pointer-draggable,
+        .basket-card-inner.pointer-draggable {
+            touch-action: none;
+        }
+
+        .drag-ghost {
+            position: fixed;
+            z-index: 10000;
+            pointer-events: none;
+            width: min(320px, calc(100vw - 32px));
+            padding: 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(0,114,206,0.45);
+            background: rgba(255,255,255,0.97);
+            box-shadow: 0 18px 42px rgba(15,23,42,0.25);
+            color: var(--text-main);
+            font-size: 0.92rem;
+            line-height: 1.4;
+            transform: translate(-50%, -50%) rotate(1deg) scale(1.02);
+        }
+
+        body.pointer-dragging {
+            overflow: hidden;
         }
 
         .card[draggable="true"]:active {
@@ -841,12 +876,39 @@
         }
 
         @media (max-width: 720px) {
+            .app {
+                padding-top: max(14px, env(safe-area-inset-top));
+            }
+            h1 { font-size: clamp(1.65rem, 8vw, 2.15rem); line-height: 1.08; }
+            .intro-card, .block-card, .report-container { border-radius: 16px; }
             .cards-grid {
                 grid-template-columns: minmax(0, 1fr);
             }
             .baskets-container {
                 grid-template-columns: minmax(0, 1fr);
+                position: sticky;
+                bottom: max(8px, env(safe-area-inset-bottom));
+                z-index: 20;
+                padding: 8px;
+                margin-inline: -8px;
+                border-radius: 16px;
+                background: rgba(255,255,255,0.92);
+                box-shadow: 0 10px 30px rgba(15,23,42,0.12);
+                backdrop-filter: blur(12px);
+                -webkit-backdrop-filter: blur(12px);
             }
+            .card { min-height: 72px; padding: 14px; font-size: 0.96rem; }
+            .basket { min-height: 76px; }
+            .block-footer, .navigation-area { align-items: stretch; }
+            .block-footer { flex-direction: column; }
+            .navigation-area { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .navigation-area .btn:only-child { grid-column: 1 / -1; }
+            .btn { width: 100%; margin-top: 8px; }
+            .basket-card-remove { min-width: 44px; min-height: 44px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
         }
 
         /* Touch interaction overlays and touch cards */
@@ -1218,7 +1280,10 @@
 
             if (isTouchDevice) {
                 card.classList.add('touch-card');
+                card.classList.add('pointer-draggable');
+                attachPointerDrag(card, idx, blockSelection, block);
                 card.addEventListener('click', () => {
+                    if (card.dataset.suppressClick === 'true') return;
                     openTouchChoice(idx, item.text, blockSelection, block);
                 });
             } else {
@@ -1451,6 +1516,100 @@
         document.body.appendChild(overlay);
     }
 
+    // Drag por Pointer Events: funciona com toque, caneta e mouse sem depender
+    // do comportamento inconsistente do HTML5 Drag and Drop em navegadores móveis.
+    function attachPointerDrag(element, index, blockSelection, block) {
+        let pointerId = null;
+        let startX = 0;
+        let startY = 0;
+        let dragging = false;
+        let ghost = null;
+        let activeDropTarget = null;
+        const dragThreshold = 8;
+
+        const clearTarget = () => {
+            if (activeDropTarget) activeDropTarget.classList.remove('basket-active');
+            activeDropTarget = null;
+        };
+
+        const cleanup = () => {
+            clearTarget();
+            if (ghost) ghost.remove();
+            ghost = null;
+            dragging = false;
+            pointerId = null;
+            element.classList.remove('dragging');
+            document.body.classList.remove('pointer-dragging');
+        };
+
+        element.addEventListener('pointerdown', (event) => {
+            if (event.pointerType === 'mouse' || event.button !== 0) return;
+            if (event.target.closest('button')) return;
+            pointerId = event.pointerId;
+            startX = event.clientX;
+            startY = event.clientY;
+            element.dataset.suppressClick = 'false';
+            element.setPointerCapture(pointerId);
+        });
+
+        element.addEventListener('pointermove', (event) => {
+            if (event.pointerId !== pointerId) return;
+            const distance = Math.hypot(event.clientX - startX, event.clientY - startY);
+
+            if (!dragging && distance >= dragThreshold) {
+                dragging = true;
+                element.dataset.suppressClick = 'true';
+                element.classList.add('dragging');
+                document.body.classList.add('pointer-dragging');
+                ghost = document.createElement('div');
+                ghost.className = 'drag-ghost';
+                ghost.textContent = block.items[index].text;
+                document.body.appendChild(ghost);
+            }
+            if (!dragging) return;
+
+            event.preventDefault();
+            ghost.style.left = `${event.clientX}px`;
+            ghost.style.top = `${event.clientY}px`;
+
+            clearTarget();
+            const hit = document.elementFromPoint(event.clientX, event.clientY);
+            activeDropTarget = hit && hit.closest('.basket, .cards-grid');
+            if (activeDropTarget && activeDropTarget.classList.contains('basket')) {
+                activeDropTarget.classList.add('basket-active');
+            }
+
+            const edge = 72;
+            if (event.clientY < edge) window.scrollBy(0, -10);
+            if (event.clientY > window.innerHeight - edge) window.scrollBy(0, 10);
+        }, { passive: false });
+
+        element.addEventListener('pointerup', (event) => {
+            if (event.pointerId !== pointerId) return;
+            if (dragging) {
+                const hit = document.elementFromPoint(event.clientX, event.clientY);
+                const target = hit && hit.closest('.basket, .cards-grid');
+
+                if (target && target.classList.contains('basket-more')) {
+                    setSelection('more', index, blockSelection, block);
+                } else if (target && target.classList.contains('basket-less')) {
+                    setSelection('less', index, blockSelection, block);
+                } else if (target && target.classList.contains('cards-grid')) {
+                    if (blockSelection.moreIndex === index) blockSelection.moreIndex = null;
+                    if (blockSelection.lessIndex === index) blockSelection.lessIndex = null;
+                    updateAllUI(blockSelection, block);
+                }
+                setTimeout(() => { element.dataset.suppressClick = 'false'; }, 0);
+            }
+            cleanup();
+        });
+
+        element.addEventListener('pointercancel', cleanup);
+        element.addEventListener('lostpointercapture', () => {
+            if (pointerId !== null) cleanup();
+        });
+    }
+
     // Criação do Cesto (Basket) - inclui lógica de "Desfazer" e drag de volta
     function createBasketElement(labelText, basketClass) {
         const container = document.createElement('div');
@@ -1505,6 +1664,9 @@
                 cardInner.addEventListener('dragend', () => {
                     cardInner.classList.remove('dragging');
                 });
+            } else {
+                cardInner.classList.add('pointer-draggable');
+                attachPointerDrag(cardInner, currentIndex, blockSelection, block);
             }
 
             const textEl = document.createElement('div');
