@@ -207,12 +207,6 @@
             box-shadow: none;
         }
 
-        .btn:not(:disabled):hover {
-            transform: translateY(-1px);
-            box-shadow: 0 3px 7px rgba(0,0,0,0.18);
-            background: #005bb0;
-        }
-
         .btn-secondary {
             background: #ffffff;
             color: var(--blue-main);
@@ -221,10 +215,18 @@
             margin-top: 16px; 
         }
 
-        .btn-secondary:not(:disabled):hover {
-            background: var(--blue-light);
-            transform: translateY(-1px);
-            box-shadow: 0 3px 7px rgba(0,0,0,0.08); 
+        @media (hover: hover) and (pointer: fine) {
+            .btn:not(:disabled):hover {
+                transform: translateY(-1px);
+                box-shadow: 0 3px 7px rgba(0,0,0,0.18);
+                background: #005bb0;
+            }
+
+            .btn-secondary:not(:disabled):hover {
+                background: var(--blue-light);
+                transform: translateY(-1px);
+                box-shadow: 0 3px 7px rgba(0,0,0,0.08);
+            }
         }
         
         .progress-bar-container {
@@ -362,7 +364,7 @@
             border-color: var(--blue-main);
         }
 
-        @media (hover: hover) {
+        @media (hover: hover) and (pointer: fine) {
             .card:hover {
                 transform: translateY(-2px);
                 border-color: rgba(21,94,239,0.35);
