@@ -549,7 +549,7 @@
             gap: 16px;
             margin-top: 12px;
         }
-        @media (max-width: 720px) {
+        @media (max-width: 720px), (pointer: coarse) {
             .disc-layout-grid {
                 grid-template-columns: minmax(0, 1fr);
             }
@@ -752,7 +752,7 @@
             grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 12px;
         }
-        @media (max-width: 720px) {
+        @media (max-width: 720px), (pointer: coarse) {
             .disc-details-grid {
                 grid-template-columns: minmax(0, 1fr);
             }
@@ -824,7 +824,7 @@
             gap: 14px;
             margin-top: 6px;
         }
-        @media (max-width: 720px) {
+        @media (max-width: 720px), (pointer: coarse) {
             .disc-graphs-wrapper {
                 grid-template-columns: minmax(0, 1fr);
             }
@@ -941,7 +941,7 @@
             gap: 12px;
             margin-top: 8px;
         }
-        @media (max-width: 720px) {
+        @media (max-width: 720px), (pointer: coarse) {
             .disc-comm-grid {
                 grid-template-columns: minmax(0, 1fr);
             }
@@ -1014,7 +1014,7 @@
             margin-bottom: 2px;
         }
 
-        @media (max-width: 720px) {
+        @media (max-width: 720px), (pointer: coarse) {
             .app {
                 padding-top: max(14px, env(safe-area-inset-top));
             }
@@ -1340,7 +1340,9 @@
     const reportContainer = document.getElementById('reportContainer');
     const nameInput = document.getElementById('nome');
 
-    const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0 || navigator.msMaxTouchPoints > 0;
+    const isTouchDevice = navigator.maxTouchPoints > 0 ||
+        window.matchMedia('(pointer: coarse)').matches ||
+        'ontouchstart' in window;
 
     // ----------------------------------------------------
     // Funções de Inicialização
@@ -1436,25 +1438,28 @@
 
             card.appendChild(textEl);
 
+            // Pointer dragging is attached on every device. It ignores mouse input,
+            // while native HTML drag-and-drop continues to handle desktop mice.
+            card.classList.add('pointer-draggable');
+            attachPointerDrag(card, idx, blockSelection, block);
+
             if (isTouchDevice) {
                 card.classList.add('touch-card');
-                card.classList.add('pointer-draggable');
-                attachPointerDrag(card, idx, blockSelection, block);
                 card.addEventListener('click', () => {
                     if (card.dataset.suppressClick === 'true') return;
                     openTouchChoice(idx, item.text, blockSelection, block);
                 });
-            } else {
-                card.setAttribute('draggable', 'true');
-                card.addEventListener('dragstart', (e) => {
-                    card.classList.add('dragging');
-                    e.dataTransfer.effectAllowed = 'move';
-                    e.dataTransfer.setData('text/plain', idx.toString());
-                });
-                card.addEventListener('dragend', () => {
-                    card.classList.remove('dragging');
-                });
             }
+
+            card.setAttribute('draggable', 'true');
+            card.addEventListener('dragstart', (e) => {
+                card.classList.add('dragging');
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/plain', idx.toString());
+            });
+            card.addEventListener('dragend', () => {
+                card.classList.remove('dragging');
+            });
 
             cardsGrid.appendChild(card);
         });
@@ -1811,21 +1816,18 @@
             const cardInner = document.createElement('div');
             cardInner.className = 'basket-card-inner';
 
-            if (!isTouchDevice) {
-                cardInner.setAttribute('draggable', 'true');
-                // Permitir arrastar o card do cesto de volta para o grupo de cards
-                cardInner.addEventListener('dragstart', (e) => {
-                    e.dataTransfer.effectAllowed = 'move';
-                    e.dataTransfer.setData('text/plain', currentIndex.toString());
-                    cardInner.classList.add('dragging');
-                });
-                cardInner.addEventListener('dragend', () => {
-                    cardInner.classList.remove('dragging');
-                });
-            } else {
-                cardInner.classList.add('pointer-draggable');
-                attachPointerDrag(cardInner, currentIndex, blockSelection, block);
-            }
+            cardInner.classList.add('pointer-draggable');
+            attachPointerDrag(cardInner, currentIndex, blockSelection, block);
+            cardInner.setAttribute('draggable', 'true');
+            // Permitir arrastar o card do cesto de volta para o grupo de cards
+            cardInner.addEventListener('dragstart', (e) => {
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/plain', currentIndex.toString());
+                cardInner.classList.add('dragging');
+            });
+            cardInner.addEventListener('dragend', () => {
+                cardInner.classList.remove('dragging');
+            });
 
             const textEl = document.createElement('div');
             textEl.className = 'basket-card-text';
