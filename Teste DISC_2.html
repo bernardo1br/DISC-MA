@@ -2,16 +2,23 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0f4c81">
     <title>Questionário DISC – Forced Choice (Final)</title>
     <style>
         :root {
-            --blue-main: #0072ce;
-            --blue-light: #e1f0ff;
+            --blue-main: #155eef;
+            --blue-dark: #103b8f;
+            --blue-light: #eaf2ff;
             --green-main: #22a447;
             --red-main: #d64545;
-            --gray-bg: #f5f7fa;
-            --gray-border: #d0d7e2;
-            --text-main: #1f2933;
+            --gray-bg: #f7f9fc;
+            --gray-border: #dce3ed;
+            --text-main: #172033;
+            --text-soft: #5e6b82;
+            --surface: rgba(255,255,255,0.92);
+            --shadow-sm: 0 2px 10px rgba(17, 35, 68, 0.06);
+            --shadow-md: 0 16px 40px rgba(17, 35, 68, 0.10);
         }
 
         * {
@@ -21,19 +28,27 @@
         body {
             margin: 0;
             font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-            background: #ffffff;
+            background:
+                radial-gradient(circle at 8% 0%, rgba(21,94,239,0.12), transparent 34rem),
+                radial-gradient(circle at 92% 12%, rgba(34,164,71,0.08), transparent 28rem),
+                #f6f8fc;
             color: var(--text-main);
+            min-height: 100vh;
+            min-height: 100dvh;
+            -webkit-font-smoothing: antialiased;
         }
 
         .app {
             max-width: 960px;
             margin: 0 auto;
-            padding: 24px 16px 40px;
+            padding: max(24px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(40px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+            position: relative;
         }
 
         h1, h2, h3 {
             margin-top: 0;
-            color: #102a43;
+            color: #111c33;
+            letter-spacing: -0.025em;
         }
 
         p {
@@ -41,10 +56,108 @@
         }
 
         .intro-card {
-            background: #ffffff;
-            border-radius: 10px;
+            background: var(--surface);
+            border-radius: 18px;
+            border: 1px solid rgba(255,255,255,0.8);
+            padding: clamp(22px, 5vw, 40px);
+            box-shadow: var(--shadow-md);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .intro-card::before {
+            content: "";
+            position: absolute;
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            right: -90px;
+            top: -110px;
+            background: linear-gradient(135deg, rgba(21,94,239,0.18), rgba(34,164,71,0.10));
+        }
+
+        .brand-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 28px;
+            position: relative;
+        }
+
+        .brand-mark {
+            display: grid;
+            grid-template-columns: repeat(2, 11px);
+            gap: 3px;
+            padding: 7px;
+            border-radius: 11px;
+            background: #fff;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .brand-mark span { width: 11px; height: 11px; border-radius: 4px; }
+        .brand-mark .d { background: #e04444; }
+        .brand-mark .i { background: #f4c84a; }
+        .brand-mark .s { background: #36a86b; }
+        .brand-mark .c { background: #3478e5; }
+
+        .brand-name {
+            font-weight: 750;
+            letter-spacing: 0.02em;
+            color: #1b2a46;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            padding: 5px 10px;
+            border-radius: 999px;
+            color: var(--blue-dark);
+            background: var(--blue-light);
+            font-size: 0.76rem;
+            font-weight: 750;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .intro-card h1 {
+            max-width: 650px;
+            margin-bottom: 14px;
+            font-size: clamp(2rem, 5vw, 3.35rem);
+            line-height: 1.02;
+        }
+
+        .intro-lead {
+            max-width: 700px;
+            color: var(--text-soft);
+            font-size: 1.03rem;
+        }
+
+        .intro-features {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 22px 0 26px;
+        }
+
+        .intro-feature {
+            padding: 7px 11px;
             border: 1px solid var(--gray-border);
-            padding: 24px;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.72);
+            color: #42506a;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .name-field {
+            max-width: 440px;
+            padding: 16px;
+            border-radius: 14px;
+            background: #f7f9fc;
+            border: 1px solid #e6ebf2;
+            position: relative;
         }
 
         label {
@@ -56,17 +169,27 @@
         input[type="text"] {
             width: 100%;
             max-width: 420px;
-            padding: 8px 10px;
-            border-radius: 6px;
+            min-height: 48px;
+            padding: 10px 14px;
+            border-radius: 10px;
             border: 1px solid var(--gray-border);
             font-size: 0.95rem;
+            background: #fff;
+            transition: border-color .2s ease, box-shadow .2s ease;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--blue-main);
+            box-shadow: 0 0 0 4px rgba(21,94,239,0.12);
         }
 
         .btn {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            padding: 9px 18px;
+            min-height: 44px;
+            padding: 10px 20px;
             border-radius: 999px;
             border: none;
             background: var(--blue-main);
@@ -76,19 +199,15 @@
             cursor: pointer;
             margin-top: 16px;
             transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.12);
+            box-shadow: 0 7px 18px rgba(21,94,239,0.22);
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
         }
 
         .btn:disabled {
             opacity: 0.5;
             cursor: default;
             box-shadow: none;
-        }
-
-        .btn:not(:disabled):hover {
-            transform: translateY(-1px);
-            box-shadow: 0 3px 7px rgba(0,0,0,0.18);
-            background: #005bb0;
         }
 
         .btn-secondary {
@@ -99,14 +218,29 @@
             margin-top: 16px; 
         }
 
-        .btn-secondary:not(:disabled):hover {
-            background: var(--blue-light);
-            transform: translateY(-1px);
-            box-shadow: 0 3px 7px rgba(0,0,0,0.08); 
+        @media (hover: hover) and (pointer: fine) {
+            .btn:not(:disabled):hover {
+                transform: translateY(-1px);
+                box-shadow: 0 3px 7px rgba(0,0,0,0.18);
+                background: #005bb0;
+            }
+
+            .btn-secondary:not(:disabled):hover {
+                background: var(--blue-light);
+                transform: translateY(-1px);
+                box-shadow: 0 3px 7px rgba(0,0,0,0.08);
+            }
         }
         
         .progress-bar-container {
             margin-bottom: 16px;
+            padding: 14px 16px;
+            border: 1px solid rgba(220,227,237,0.9);
+            border-radius: 14px;
+            background: rgba(255,255,255,0.88);
+            box-shadow: var(--shadow-sm);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
         }
 
         .progress-label {
@@ -119,7 +253,7 @@
 
         .progress-track {
             width: 100%;
-            height: 7px;
+            height: 8px;
             background: #edf2f7;
             border-radius: 999px;
             overflow: hidden;
@@ -134,11 +268,11 @@
 
         .block-card {
             background: #ffffff;
-            border-radius: 12px;
-            border: 1px solid var(--gray-border);
-            padding: 18px 18px 20px;
+            border-radius: 18px;
+            border: 1px solid rgba(220,227,237,0.9);
+            padding: clamp(18px, 4vw, 28px);
             margin-top: 8px;
-            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+            box-shadow: var(--shadow-md);
             opacity: 0;
             transform: translateY(6px);
             animation: fadeInBlock 0.25s ease forwards;
@@ -158,6 +292,7 @@
         .block-title {
             font-weight: 600;
             margin-bottom: 4px;
+            font-size: 1.28rem;
         }
 
         .block-subtitle {
@@ -179,16 +314,46 @@
 
         .card {
             background: var(--gray-bg);
-            border-radius: 10px;
-            padding: 12px 12px 10px;
+            border-radius: 14px;
+            padding: 16px;
             border: 1px solid var(--gray-border);
             cursor: grab;
             font-size: 0.92rem;
             display: flex;
             flex-direction: column;
             justify-content: center;
-            min-height: 82px;
+            min-height: 96px;
+            line-height: 1.45;
+            box-shadow: 0 1px 3px rgba(17,35,68,0.04);
             transition: border 0.12s ease, box-shadow 0.12s ease, transform 0.12s ease, background 0.12s ease;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        .card.pointer-draggable,
+        .basket-card-inner.pointer-draggable {
+            touch-action: none;
+        }
+
+        .drag-ghost {
+            position: fixed;
+            z-index: 10000;
+            pointer-events: none;
+            width: min(320px, calc(100vw - 32px));
+            padding: 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(0,114,206,0.45);
+            background: rgba(255,255,255,0.97);
+            box-shadow: 0 18px 42px rgba(15,23,42,0.25);
+            color: var(--text-main);
+            font-size: 0.92rem;
+            line-height: 1.4;
+            transform: translate(-50%, -50%) rotate(1deg) scale(1.02);
+        }
+
+        body.pointer-dragging {
+            overflow: hidden;
         }
 
         .card[draggable="true"]:active {
@@ -200,6 +365,15 @@
             transform: scale(1.03);
             box-shadow: 0 5px 14px rgba(15, 23, 42, 0.18);
             border-color: var(--blue-main);
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            .card:hover {
+                transform: translateY(-2px);
+                border-color: rgba(21,94,239,0.35);
+                background: #fff;
+                box-shadow: 0 10px 24px rgba(17,35,68,0.09);
+            }
         }
 
         .card-text {
@@ -215,8 +389,8 @@
         }
 
         .basket {
-            border-radius: 12px;
-            padding: 12px 10px 10px;
+            border-radius: 14px;
+            padding: 14px 12px 12px;
             min-height: 86px;
             border: 2px dashed rgba(148,163,184,0.8);
             background: #ffffff; 
@@ -228,7 +402,7 @@
         }
 
         .basket-label {
-            font-size: 0.8rem;
+            font-size: 0.88rem;
             font-weight: 600;
             margin-bottom: 4px;
             display: flex;
@@ -245,12 +419,43 @@
         /* Estilos do cesto com a cor de destaque no fundo */
         .basket-more {
             border-color: rgba(34,164,71,0.5);
-            background: #f0f9f3; /* Fundo verde claro */
+            background: #f0f9f3;
         }
 
         .basket-less {
             border-color: rgba(214,69,69,0.45);
-            background: #fdf2f2; /* Fundo vermelho claro */
+            background: #fdf2f2;
+        }
+
+        .basket-more.basket-filled {
+            border-style: solid;
+            border-color: rgba(34,164,71,0.82);
+            background: #e2f5e8;
+        }
+
+        .basket-less.basket-filled {
+            border-style: solid;
+            border-color: rgba(214,69,69,0.76);
+            background: #f9e4e4;
+        }
+
+        .basket.basket-confirming {
+            animation: basketConfirm 360ms cubic-bezier(.2,.8,.2,1);
+        }
+
+        .basket.basket-releasing {
+            animation: basketRelease 260ms ease-out;
+        }
+
+        @keyframes basketConfirm {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(21,94,239,0); }
+            45% { transform: scale(1.012); box-shadow: 0 0 0 4px rgba(21,94,239,0.12); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(21,94,239,0); }
+        }
+
+        @keyframes basketRelease {
+            from { opacity: .82; transform: scale(.993); }
+            to { opacity: 1; transform: scale(1); }
         }
 
         .basket-more .basket-label-dot {
@@ -289,6 +494,15 @@
             min-height: 40px; 
         }
 
+        .basket-card-inner.basket-card-entering {
+            animation: basketCardEnter 300ms cubic-bezier(.2,.8,.2,1);
+        }
+
+        @keyframes basketCardEnter {
+            from { opacity: 0; transform: translateY(7px) scale(.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
         .basket-card-text {
             flex: 1;
         }
@@ -325,9 +539,10 @@
         .report-container {
             margin-top: 24px;
             background: #ffffff;
-            border-radius: 12px;
+            border-radius: 18px;
             border: 1px solid var(--gray-border);
-            padding: 20px 18px 26px;
+            padding: clamp(18px, 4vw, 32px);
+            box-shadow: var(--shadow-md);
         }
 
         .score-table {
@@ -360,8 +575,10 @@
             margin-bottom: 16px;
         }
         .report-title-main {
-            font-size: 1.2rem;
-            font-weight: 600;
+            font-size: clamp(1.55rem, 4vw, 2.15rem);
+            font-weight: 750;
+            letter-spacing: -0.035em;
+            color: #111c33;
         }
         .report-subtitle {
             font-size: 0.86rem;
@@ -377,16 +594,16 @@
             gap: 16px;
             margin-top: 12px;
         }
-        @media (max-width: 720px) {
+        @media (max-width: 720px), (pointer: coarse) {
             .disc-layout-grid {
                 grid-template-columns: minmax(0, 1fr);
             }
         }
         .disc-summary-panel {
-            background: #f8fafc;
-            border-radius: 10px;
+            background: linear-gradient(145deg, #f7faff, #ffffff);
+            border-radius: 14px;
             border: 1px solid #e2e8f0;
-            padding: 10px 12px;
+            padding: 16px;
             font-size: 0.86rem;
         }
         .disc-summary-row {
@@ -436,7 +653,8 @@
             padding: 4px 10px;
             border-radius: 999px;
             background: #ffffff;
-            border: 1px solid #e5e7eb;
+            border: 1px solid #e2e8f0;
+            box-shadow: var(--shadow-sm);
             font-size: 0.8rem;
             max-width: 100%;
         }
@@ -476,10 +694,10 @@
             gap: 2px;
         }
         .disc-chart-panel {
-            background: #f9fafb;
-            border-radius: 10px;
+            background: linear-gradient(145deg, #fafbfe, #ffffff);
+            border-radius: 14px;
             border: 1px solid #e5e7eb;
-            padding: 10px 12px 12px;
+            padding: 16px;
         }
         .disc-chart-title {
             font-size: 0.86rem;
@@ -579,21 +797,22 @@
             grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 12px;
         }
-        @media (max-width: 720px) {
+        @media (max-width: 720px), (pointer: coarse) {
             .disc-details-grid {
                 grid-template-columns: minmax(0, 1fr);
             }
         }
         .disc-detail-card {
-            border-radius: 10px;
+            border-radius: 14px;
             border: 1px solid #e5e7eb;
-            padding: 10px 12px;
+            padding: 15px 16px;
             font-size: 0.86rem;
             background: #ffffff;
             position: relative;
             display: flex;
             align-items: flex-start;
             gap: 8px;
+            box-shadow: 0 5px 16px rgba(17,35,68,0.05);
         }
         .disc-detail-card::before {
             content: "";
@@ -650,16 +869,16 @@
             gap: 14px;
             margin-top: 6px;
         }
-        @media (max-width: 720px) {
+        @media (max-width: 720px), (pointer: coarse) {
             .disc-graphs-wrapper {
                 grid-template-columns: minmax(0, 1fr);
             }
         }
         .disc-single-graph {
             background: #ffffff;
-            border-radius: 10px;
+            border-radius: 13px;
             border: 1px solid #e5e7eb;
-            padding: 10px 10px 10px;
+            padding: 14px;
             display: flex;
             flex-direction: column;
             align-items: stretch;
@@ -767,7 +986,7 @@
             gap: 12px;
             margin-top: 8px;
         }
-        @media (max-width: 720px) {
+        @media (max-width: 720px), (pointer: coarse) {
             .disc-comm-grid {
                 grid-template-columns: minmax(0, 1fr);
             }
@@ -840,13 +1059,71 @@
             margin-bottom: 2px;
         }
 
-        @media (max-width: 720px) {
+        @media (max-width: 720px), (pointer: coarse) {
+            .app {
+                padding-top: max(14px, env(safe-area-inset-top));
+            }
+            #questionSection {
+                min-height: 100dvh;
+                padding-bottom: calc(24px + env(safe-area-inset-bottom));
+            }
+            .brand-row { margin-bottom: 20px; }
+            .intro-card h1 { font-size: clamp(2rem, 10vw, 2.65rem); }
+            .intro-lead { font-size: .96rem; }
+            .intro-features { margin: 18px 0 22px; }
+            .name-field { padding: 13px; }
+            .progress-bar-container { position: relative; z-index: 30; }
+            .intro-card, .block-card, .report-container { border-radius: 16px; }
             .cards-grid {
                 grid-template-columns: minmax(0, 1fr);
             }
             .baskets-container {
-                grid-template-columns: minmax(0, 1fr);
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                position: static;
+                gap: 8px;
+                margin-top: 8px;
             }
+            .card { min-height: 72px; padding: 14px; font-size: 0.96rem; }
+            .basket { min-height: 74px; padding: 10px; }
+            .basket-label { font-size: .8rem; }
+            .basket-hint { font-size: .72rem; }
+            .basket-card-inner { padding: 7px; font-size: .76rem; }
+            .basket-card-text {
+                display: -webkit-box;
+                overflow: hidden;
+                -webkit-box-orient: vertical;
+                -webkit-line-clamp: 2;
+            }
+            .block-footer, .navigation-area { align-items: stretch; }
+            .block-footer { flex-direction: column; }
+            .mobile-control-dock {
+                position: sticky;
+                top: max(8px, env(safe-area-inset-top));
+                z-index: 70;
+                margin: 12px -8px 16px;
+                padding: 10px;
+                border: 1px solid rgba(220,227,237,0.9);
+                border-radius: 18px;
+                background: rgba(255,255,255,0.95);
+                box-shadow: 0 12px 30px rgba(15,23,42,0.15);
+                backdrop-filter: blur(16px);
+                -webkit-backdrop-filter: blur(16px);
+            }
+            .navigation-area {
+                position: static;
+                width: 100%;
+                display: grid;
+                grid-template-columns: minmax(96px, .42fr) minmax(0, 1fr);
+                gap: 10px;
+            }
+            .navigation-area .btn:only-child { grid-column: 1 / -1; }
+            .btn { width: 100%; margin-top: 8px; }
+            .navigation-area .btn { margin-top: 0; min-height: 50px; }
+            .basket-card-remove { min-width: 44px; min-height: 44px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
         }
 
         /* Touch interaction overlays and touch cards */
@@ -906,19 +1183,33 @@
 <body>
 <div class="app">
     <section id="introSection" class="intro-card">
-        <h1>Mapa DISC – Estilo de Funcionamento</h1>
-        <p>
+        <div class="brand-row" aria-label="DISC Mapa Comportamental">
+            <div class="brand-mark" aria-hidden="true">
+                <span class="d"></span><span class="i"></span><span class="s"></span><span class="c"></span>
+            </div>
+            <span class="brand-name">DISC · Mapa Comportamental</span>
+        </div>
+        <div class="eyebrow">Autoconhecimento em ação</div>
+        <h1>Descubra como você naturalmente age e se adapta.</h1>
+        <p class="intro-lead">
             Este instrumento apresenta situações breves do dia a dia. Em cada conjunto, arraste a afirmação que
             <strong>mais</strong> se parece com você para o cesto "Mais eu" e a que <strong>menos</strong> se parece
             com você para o cesto "Menos eu".
         </p>
-        <p>
+        <p class="intro-lead">
             Não há respostas certas ou erradas. Responda com espontaneidade, seguindo sua <strong>intuição</strong> e
             seu modo natural de agir, sem tentar buscar o que seria "ideal" ou "esperado".
         </p>
-        <label for="nome">Nome da pessoa avaliada:</label>
-        <input type="text" id="nome" placeholder="Digite o nome completo" required>
-        <button class="btn" id="startBtn">Iniciar</button>
+        <div class="intro-features" aria-label="Informações do questionário">
+            <span class="intro-feature">16 situações</span>
+            <span class="intro-feature">Cerca de 8 minutos</span>
+            <span class="intro-feature">Resultado imediato</span>
+        </div>
+        <div class="name-field">
+            <label for="nome">Nome da pessoa avaliada</label>
+            <input type="text" id="nome" placeholder="Digite o nome completo" autocomplete="name" required>
+            <button class="btn" id="startBtn">Começar avaliação</button>
+        </div>
     </section>
 
     <section id="questionSection" style="display:none;">
@@ -1120,7 +1411,13 @@
     const reportContainer = document.getElementById('reportContainer');
     const nameInput = document.getElementById('nome');
 
-    const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0 || navigator.msMaxTouchPoints > 0;
+    const isTouchDevice = navigator.maxTouchPoints > 0 ||
+        window.matchMedia('(pointer: coarse)').matches ||
+        'ontouchstart' in window;
+
+    function useMobileQuestionLayout() {
+        return window.innerWidth <= 720 || window.matchMedia('(pointer: coarse)').matches;
+    }
 
     // ----------------------------------------------------
     // Funções de Inicialização
@@ -1216,22 +1513,28 @@
 
             card.appendChild(textEl);
 
+            // Pointer dragging is attached on every device. It ignores mouse input,
+            // while native HTML drag-and-drop continues to handle desktop mice.
+            card.classList.add('pointer-draggable');
+            attachPointerDrag(card, idx, blockSelection, block);
+
             if (isTouchDevice) {
                 card.classList.add('touch-card');
                 card.addEventListener('click', () => {
+                    if (card.dataset.suppressClick === 'true') return;
                     openTouchChoice(idx, item.text, blockSelection, block);
                 });
-            } else {
-                card.setAttribute('draggable', 'true');
-                card.addEventListener('dragstart', (e) => {
-                    card.classList.add('dragging');
-                    e.dataTransfer.effectAllowed = 'move';
-                    e.dataTransfer.setData('text/plain', idx.toString());
-                });
-                card.addEventListener('dragend', () => {
-                    card.classList.remove('dragging');
-                });
             }
+
+            card.setAttribute('draggable', 'true');
+            card.addEventListener('dragstart', (e) => {
+                card.classList.add('dragging');
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/plain', idx.toString());
+            });
+            card.addEventListener('dragend', () => {
+                card.classList.remove('dragging');
+            });
 
             cardsGrid.appendChild(card);
         });
@@ -1289,13 +1592,19 @@
 
         // Botão de Avançar
         const advanceBtn = document.createElement('button');
+        advanceBtn.type = 'button';
         advanceBtn.className = 'btn';
         advanceBtn.id = 'advanceBtn';
         advanceBtn.textContent = blockNumber === totalBlocks ?
             'Concluir e gerar relatório' : 'Avançar';
         advanceBtn.disabled = true;
-        advanceBtn.addEventListener('click', () => {
+        let advanceHandled = false;
+        let lastTouchAdvance = 0;
+
+        const handleAdvance = () => {
+            if (advanceHandled) return;
             if (blockSelection.moreIndex === null || blockSelection.lessIndex === null) return;
+            advanceHandled = true;
 
             // Salva a seleção no array de estado
             selections[currentBlockIndex] = {
@@ -1313,6 +1622,21 @@
             } else {
                 generateReport();
             }
+        };
+
+        // No Safari móvel, um botão que acabou de sair do estado disabled pode
+        // consumir o primeiro click sintético. pointerup executa a ação no
+        // primeiro toque; o timestamp bloqueia o click gerado logo depois.
+        advanceBtn.addEventListener('pointerup', (event) => {
+            if (event.pointerType === 'mouse') return;
+            event.preventDefault();
+            lastTouchAdvance = Date.now();
+            handleAdvance();
+        });
+
+        advanceBtn.addEventListener('click', () => {
+            if (Date.now() - lastTouchAdvance < 700) return;
+            handleAdvance();
         });
 
         // Guarda referência global do botão de avançar
@@ -1325,17 +1649,36 @@
 
         footerEl.appendChild(hintEl);
         footerEl.appendChild(undoAllBtn);
-        footerEl.appendChild(navArea);
 
         blockEl.appendChild(headerEl);
-        blockEl.appendChild(cardsGrid);
-        blockEl.appendChild(basketsContainer);
-        blockEl.appendChild(footerEl);
+
+        if (useMobileQuestionLayout()) {
+            const mobileControlDock = document.createElement('div');
+            mobileControlDock.className = 'mobile-control-dock';
+            mobileControlDock.appendChild(navArea);
+            mobileControlDock.appendChild(basketsContainer);
+            blockEl.appendChild(mobileControlDock);
+            blockEl.appendChild(cardsGrid);
+            blockEl.appendChild(footerEl);
+        } else {
+            blockEl.appendChild(cardsGrid);
+            blockEl.appendChild(basketsContainer);
+            footerEl.appendChild(navArea);
+            blockEl.appendChild(footerEl);
+        }
 
         blockContainer.appendChild(blockEl);
 
         // Atualiza o estado inicial dos cestos e cards
         updateAllUI(blockSelection, block);
+
+        // O Safari preserva a posição de rolagem ao trocar o conteúdo do bloco.
+        // Reposiciona cada nova situação no topo para manter título e controles visíveis.
+        if (useMobileQuestionLayout()) {
+            requestAnimationFrame(() => {
+                window.scrollTo({ top: Math.max(0, questionSection.offsetTop - 4), behavior: 'auto' });
+            });
+        }
     }
 
     // ----------------------------------------------------
@@ -1451,6 +1794,100 @@
         document.body.appendChild(overlay);
     }
 
+    // Drag por Pointer Events: funciona com toque, caneta e mouse sem depender
+    // do comportamento inconsistente do HTML5 Drag and Drop em navegadores móveis.
+    function attachPointerDrag(element, index, blockSelection, block) {
+        let pointerId = null;
+        let startX = 0;
+        let startY = 0;
+        let dragging = false;
+        let ghost = null;
+        let activeDropTarget = null;
+        const dragThreshold = 8;
+
+        const clearTarget = () => {
+            if (activeDropTarget) activeDropTarget.classList.remove('basket-active');
+            activeDropTarget = null;
+        };
+
+        const cleanup = () => {
+            clearTarget();
+            if (ghost) ghost.remove();
+            ghost = null;
+            dragging = false;
+            pointerId = null;
+            element.classList.remove('dragging');
+            document.body.classList.remove('pointer-dragging');
+        };
+
+        element.addEventListener('pointerdown', (event) => {
+            if (event.pointerType === 'mouse' || event.button !== 0) return;
+            if (event.target.closest('button')) return;
+            pointerId = event.pointerId;
+            startX = event.clientX;
+            startY = event.clientY;
+            element.dataset.suppressClick = 'false';
+            element.setPointerCapture(pointerId);
+        });
+
+        element.addEventListener('pointermove', (event) => {
+            if (event.pointerId !== pointerId) return;
+            const distance = Math.hypot(event.clientX - startX, event.clientY - startY);
+
+            if (!dragging && distance >= dragThreshold) {
+                dragging = true;
+                element.dataset.suppressClick = 'true';
+                element.classList.add('dragging');
+                document.body.classList.add('pointer-dragging');
+                ghost = document.createElement('div');
+                ghost.className = 'drag-ghost';
+                ghost.textContent = block.items[index].text;
+                document.body.appendChild(ghost);
+            }
+            if (!dragging) return;
+
+            event.preventDefault();
+            ghost.style.left = `${event.clientX}px`;
+            ghost.style.top = `${event.clientY}px`;
+
+            clearTarget();
+            const hit = document.elementFromPoint(event.clientX, event.clientY);
+            activeDropTarget = hit && hit.closest('.basket, .cards-grid');
+            if (activeDropTarget && activeDropTarget.classList.contains('basket')) {
+                activeDropTarget.classList.add('basket-active');
+            }
+
+            const edge = 72;
+            if (event.clientY < edge) window.scrollBy(0, -10);
+            if (event.clientY > window.innerHeight - edge) window.scrollBy(0, 10);
+        }, { passive: false });
+
+        element.addEventListener('pointerup', (event) => {
+            if (event.pointerId !== pointerId) return;
+            if (dragging) {
+                const hit = document.elementFromPoint(event.clientX, event.clientY);
+                const target = hit && hit.closest('.basket, .cards-grid');
+
+                if (target && target.classList.contains('basket-more')) {
+                    setSelection('more', index, blockSelection, block);
+                } else if (target && target.classList.contains('basket-less')) {
+                    setSelection('less', index, blockSelection, block);
+                } else if (target && target.classList.contains('cards-grid')) {
+                    if (blockSelection.moreIndex === index) blockSelection.moreIndex = null;
+                    if (blockSelection.lessIndex === index) blockSelection.lessIndex = null;
+                    updateAllUI(blockSelection, block);
+                }
+                setTimeout(() => { element.dataset.suppressClick = 'false'; }, 0);
+            }
+            cleanup();
+        });
+
+        element.addEventListener('pointercancel', cleanup);
+        element.addEventListener('lostpointercapture', () => {
+            if (pointerId !== null) cleanup();
+        });
+    }
+
     // Criação do Cesto (Basket) - inclui lógica de "Desfazer" e drag de volta
     function createBasketElement(labelText, basketClass) {
         const container = document.createElement('div');
@@ -1482,6 +1919,20 @@
             const currentIndex = type === 'more'
                 ? blockSelection.moreIndex
                 : blockSelection.lessIndex;
+            const nextIndexKey = currentIndex === null ? '' : String(currentIndex);
+            const previousIndexKey = container.dataset.currentIndex || '';
+            const selectionChanged = nextIndexKey !== previousIndexKey;
+
+            container.classList.toggle('basket-filled', currentIndex !== null);
+            container.classList.remove('basket-confirming', 'basket-releasing');
+
+            if (selectionChanged) {
+                // Reinicia a animação mesmo quando um card preenchido é trocado por outro.
+                void container.offsetWidth;
+                container.classList.add(currentIndex === null ? 'basket-releasing' : 'basket-confirming');
+            }
+
+            container.dataset.currentIndex = nextIndexKey;
 
             cardWrapper.innerHTML = '';
 
@@ -1493,19 +1944,20 @@
 
             const cardInner = document.createElement('div');
             cardInner.className = 'basket-card-inner';
+            if (selectionChanged) cardInner.classList.add('basket-card-entering');
 
-            if (!isTouchDevice) {
-                cardInner.setAttribute('draggable', 'true');
-                // Permitir arrastar o card do cesto de volta para o grupo de cards
-                cardInner.addEventListener('dragstart', (e) => {
-                    e.dataTransfer.effectAllowed = 'move';
-                    e.dataTransfer.setData('text/plain', currentIndex.toString());
-                    cardInner.classList.add('dragging');
-                });
-                cardInner.addEventListener('dragend', () => {
-                    cardInner.classList.remove('dragging');
-                });
-            }
+            cardInner.classList.add('pointer-draggable');
+            attachPointerDrag(cardInner, currentIndex, blockSelection, block);
+            cardInner.setAttribute('draggable', 'true');
+            // Permitir arrastar o card do cesto de volta para o grupo de cards
+            cardInner.addEventListener('dragstart', (e) => {
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/plain', currentIndex.toString());
+                cardInner.classList.add('dragging');
+            });
+            cardInner.addEventListener('dragend', () => {
+                cardInner.classList.remove('dragging');
+            });
 
             const textEl = document.createElement('div');
             textEl.className = 'basket-card-text';
