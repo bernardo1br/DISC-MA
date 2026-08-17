@@ -418,12 +418,43 @@
         /* Estilos do cesto com a cor de destaque no fundo */
         .basket-more {
             border-color: rgba(34,164,71,0.5);
-            background: #f0f9f3; /* Fundo verde claro */
+            background: #f0f9f3;
         }
 
         .basket-less {
             border-color: rgba(214,69,69,0.45);
-            background: #fdf2f2; /* Fundo vermelho claro */
+            background: #fdf2f2;
+        }
+
+        .basket-more.basket-filled {
+            border-style: solid;
+            border-color: rgba(34,164,71,0.82);
+            background: #e2f5e8;
+        }
+
+        .basket-less.basket-filled {
+            border-style: solid;
+            border-color: rgba(214,69,69,0.76);
+            background: #f9e4e4;
+        }
+
+        .basket.basket-confirming {
+            animation: basketConfirm 360ms cubic-bezier(.2,.8,.2,1);
+        }
+
+        .basket.basket-releasing {
+            animation: basketRelease 260ms ease-out;
+        }
+
+        @keyframes basketConfirm {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(21,94,239,0); }
+            45% { transform: scale(1.012); box-shadow: 0 0 0 4px rgba(21,94,239,0.12); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(21,94,239,0); }
+        }
+
+        @keyframes basketRelease {
+            from { opacity: .82; transform: scale(.993); }
+            to { opacity: 1; transform: scale(1); }
         }
 
         .basket-more .basket-label-dot {
@@ -460,6 +491,15 @@
             gap: 6px;
             /* Garante que o texto se alinhe bem */
             min-height: 40px; 
+        }
+
+        .basket-card-inner.basket-card-entering {
+            animation: basketCardEnter 300ms cubic-bezier(.2,.8,.2,1);
+        }
+
+        @keyframes basketCardEnter {
+            from { opacity: 0; transform: translateY(7px) scale(.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
         }
 
         .basket-card-text {
@@ -1829,6 +1869,20 @@
             const currentIndex = type === 'more'
                 ? blockSelection.moreIndex
                 : blockSelection.lessIndex;
+            const nextIndexKey = currentIndex === null ? '' : String(currentIndex);
+            const previousIndexKey = container.dataset.currentIndex || '';
+            const selectionChanged = nextIndexKey !== previousIndexKey;
+
+            container.classList.toggle('basket-filled', currentIndex !== null);
+            container.classList.remove('basket-confirming', 'basket-releasing');
+
+            if (selectionChanged) {
+                // Reinicia a animação mesmo quando um card preenchido é trocado por outro.
+                void container.offsetWidth;
+                container.classList.add(currentIndex === null ? 'basket-releasing' : 'basket-confirming');
+            }
+
+            container.dataset.currentIndex = nextIndexKey;
 
             cardWrapper.innerHTML = '';
 
@@ -1840,6 +1894,7 @@
 
             const cardInner = document.createElement('div');
             cardInner.className = 'basket-card-inner';
+            if (selectionChanged) cardInner.classList.add('basket-card-entering');
 
             cardInner.classList.add('pointer-draggable');
             attachPointerDrag(cardInner, currentIndex, blockSelection, block);
