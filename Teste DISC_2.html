@@ -199,6 +199,8 @@
             margin-top: 16px;
             transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease;
             box-shadow: 0 7px 18px rgba(21,94,239,0.22);
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
         }
 
         .btn:disabled {
@@ -1519,13 +1521,19 @@
 
         // Botão de Avançar
         const advanceBtn = document.createElement('button');
+        advanceBtn.type = 'button';
         advanceBtn.className = 'btn';
         advanceBtn.id = 'advanceBtn';
         advanceBtn.textContent = blockNumber === totalBlocks ?
             'Concluir e gerar relatório' : 'Avançar';
         advanceBtn.disabled = true;
-        advanceBtn.addEventListener('click', () => {
+        let advanceHandled = false;
+        let lastTouchAdvance = 0;
+
+        const handleAdvance = () => {
+            if (advanceHandled) return;
             if (blockSelection.moreIndex === null || blockSelection.lessIndex === null) return;
+            advanceHandled = true;
 
             // Salva a seleção no array de estado
             selections[currentBlockIndex] = {
@@ -1543,6 +1551,21 @@
             } else {
                 generateReport();
             }
+        };
+
+        // No Safari móvel, um botão que acabou de sair do estado disabled pode
+        // consumir o primeiro click sintético. pointerup executa a ação no
+        // primeiro toque; o timestamp bloqueia o click gerado logo depois.
+        advanceBtn.addEventListener('pointerup', (event) => {
+            if (event.pointerType === 'mouse') return;
+            event.preventDefault();
+            lastTouchAdvance = Date.now();
+            handleAdvance();
+        });
+
+        advanceBtn.addEventListener('click', () => {
+            if (Date.now() - lastTouchAdvance < 700) return;
+            handleAdvance();
         });
 
         // Guarda referência global do botão de avançar
